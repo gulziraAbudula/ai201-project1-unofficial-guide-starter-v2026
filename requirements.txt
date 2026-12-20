@@ -24,6 +24,10 @@ python-dotenv>=1.0,<1.2
 #     pip install 'sentence-transformers>=3.4,<3.5'
 chromadb>=0.6,<0.7
 
+# Chroma 0.6's bundled ONNX embedder uses Tokenizer.enable_truncation(),
+# removed in tokenizers 1.0. Chroma does not cap tokenizers below that version.
+tokenizers>=0.13.2,<1.0
+
 # Not used directly. This is chromadb's telemetry dependency, and chromadb
 # declares it as `posthog>=2.4.0` with NO upper bound. posthog 7.x changed a
 # function signature that chromadb still calls the old way, so with a current
