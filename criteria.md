@@ -23,8 +23,10 @@ For at least 4 of my 5 test questions, the retrieved chunks include one that
 contains the answer.
 
 **Why this target:**
-<!-- e.g. "One of my questions is about a topic only two documents mention, so
-     I expect that one to be hard." -->
+All five questions ask for specific facts that are stated in the city guides,
+so I expect the top results to find most of them. I chose 4 of 5 rather than
+5 of 5 because the guides are long and the current fixed-size chunks can split
+a fact from its surrounding context, making one question harder to retrieve.
 
 ---
 
@@ -33,8 +35,10 @@ contains the answer.
 Every answer the system produces names at least one source document.
 
 **Why this target:**
-<!-- Why all five and not four? What about your setup makes that achievable —
-     or what would have to go wrong for it not to be? -->
+The answer prompt explicitly tells the model to name the source filename, and
+each retrieved result includes its document name. That makes source attribution
+part of every answer and gives me a clear way to check whether the system
+followed its instructions.
 
 ---
 
@@ -50,8 +54,11 @@ in at least 4 of 5 tries.
      just keep five of them, or the "4 of 5" above has nothing to be 4 of. -->
 
 **Why this target:**
-<!-- What did your distances look like when you set the cutoff in Milestone 4?
-     Was there a clean gap, or did the two groups overlap? -->
+The five out-of-scope questions are about unrelated subjects such as car
+repairs, medicine, and programming, so I expect the distance gate to reject
+most of them. I chose 4 of 5 rather than 5 of 5 because a distance-based
+cutoff can still let one accidental match through; I will compare the
+in-scope and out-of-scope distances when I set the cutoff.
 
 ---
 
@@ -69,9 +76,16 @@ in at least 4 of 5 tries.
        - "No chunk is shorter than 200 characters, since anything below that
           in my corpus turned out to be a heading with no content under it." -->
 
+At least 4 of the 5 sample chunks should not start or end in the middle of a
+word or sentence.
 
 
-**Why this target:**
+
+**Why this target:** The city guides are long and organized into sections, but
+the current 800-character splitter cuts through sentences. In my sample, one
+chunk ends with "the station is a 15-" and another starts with "oncentrate".
+I want most chunks to be readable on their own, while allowing that a few
+boundaries may still be awkward.
 
 
 
@@ -87,9 +101,15 @@ in at least 4 of 5 tries.
      present — anything, as long as it names a number or an observable
      outcome. -->
 
+For at least 4 of my 5 test questions, the answer should name the guide
+document that contains the supporting fact.
 
 
-**Why this target:**
+
+**Why this target:** Naming any source is not enough if it points to the wrong
+place. The city guides cover several towns and regional topics, so citing the
+specific guide makes each answer easier to verify. Four of five allows one
+mistaken citation without making source accuracy optional.
 
 
 

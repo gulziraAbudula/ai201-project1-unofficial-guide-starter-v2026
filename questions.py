@@ -23,11 +23,11 @@ names a target of "4 of 5", and four of three is not a thing.
 
 QUESTIONS = [
     # {"question": "...", "expects": "..."},
-    {"question": "", "expects": ""},
-    {"question": "", "expects": ""},
-    {"question": "", "expects": ""},
-    {"question": "", "expects": ""},
-    {"question": "", "expects": ""},
+    {"question": "How long is the train ride from Brightwater to the regional hub?", "expects": "50 minutes"},
+    {"question": "Does the Kestrelford bus run on Sundays?", "expects": "does not run on Sundays"},
+    {"question": "Which months are highlighted as the best time to visit Brightwater?", "expects": "May and June"},
+    {"question": "Which street offers Brightwater food for about a third less than the riverside strip?", "expects": "Corry Lane"},
+    {"question": "Which town is described as easiest for visitors with limited mobility?", "expects": "Thornby Wells"},
 ]
 
 # Questions from a different world entirely. Your gate should refuse all five.
