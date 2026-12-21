@@ -269,34 +269,30 @@ mid-word and mid-sentence boundaries seen in the original sample.
 
 | Criterion | Target | Run 1 | Run 2 | Run 3 | Verdict |
 |---|---|---|---|---|---|
-| 1. Retrieved chunk contains the answer | 4 of 5 |  |  |  |  |
-| 2. Every answer names a source | 5 of 5 |  |  |  |  |
-| 3. Gate stops out-of-corpus questions | 4 of 5 |  |  |  |  |
-| 4. | | | | | |
-| 5. | | | | | |
+| 1. Retrieved chunk contains the answer | 4 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | MET |
+| 2. Every answer names a source | 5 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | MET |
+| 3. Gate stops out-of-corpus questions | 4 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | MET |
+| 4. Chunks do not start or end in the middle of a word or sentence | 4 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | MET |
+| 5. Answers name the guide document containing the supporting fact | 4 of 5 | 5 of 5 | 5 of 5 | 5 of 5 | MET |
 
 **Did it help?**
 
-<!-- Say plainly whether it did, and how you know. If it made things worse,
-     say that — a change that backfired, honestly reported, earns full credit
-     and is more interesting than one that worked. What matters is that you can
-     tell.
-
-     Milestone 4. -->
+Yes. The paragraph-aware chunker changed criterion 4 from MISSED to MET:
+all five sampled chunks in all three runs began and ended at complete paragraphs
+rather than at mid-word or mid-sentence fragments. The other four criteria
+remained MET, with 5 of 5 results in every run.
 
 ## What's Still Broken
 
-<!-- For each criterion still missed after your fix: what you'd do about it,
-     and why you stopped where you did.
-
-     "I ran out of time" is fine if it's true. Pretending nothing is left is
-     not.
-
-     Milestone 5. -->
+No criteria are still broken after the fix. All five criteria met their targets
+in the after run. I stopped here because the paragraph-aware packing directly
+fixed the only failure found in the before run, and the after-run evidence also
+preserved the other four criteria.
 
 ## What I'd Do Differently
 
-<!-- Knowing what you know now — which of your five criteria would you write
-     differently, and why?
-
-     Milestone 5. -->
+For criterion 4, I would make the boundary check more explicit and automated.
+Rather than judging only five printed sample chunks, I would test each chunk
+for a clean opening and closing boundary and record the exact pass count. I
+would keep the same 4-of-5 target because it captured the miss while still
+allowing a small number of unavoidable edge cases.
