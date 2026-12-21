@@ -236,40 +236,31 @@ subcommand: `python app.py --corpus city_guides index`.
 
 | # | Criterion | Verdict | How I decided |
 |---|---|---|---|
-| 1 |  |  |  |
-| 2 |  |  |  |
-| 3 |  |  |  |
-| 4 |  |  |  |
-| 5 |  |  |  |
+| 1 | Retrieved chunks contain the answer | MET | All five test answers were supported by retrieved guide content in each run. |
+| 2 | Every answer names a source | MET | All 15 generated answers named at least one source filename. |
+| 3 | Gate stops out-of-corpus questions | MET | The deterministic gate refused all 5 out-of-scope questions, exceeding the 4-of-5 target. |
+| 4 | Chunks avoid mid-word or mid-sentence boundaries | MISSED | None of the five sampled chunks had clean starts and ends; all 5 failed the 4-of-5 target. |
+| 5 | Answers name the guide containing the supporting fact | MET | All 15 answers cited a guide that contained the fact used in the answer. |
 
 ## Diagnoses
 
-<!-- For each miss: which stage caused it, and how. The stage alone isn't
-     enough — you need the mechanism.
-
-     Not a diagnosis: "Question 3 didn't work."
-     A diagnosis:     "Question 3 asks about laundry costs. The answer is in
-                       one sentence that got split across two chunks, so
-                       neither chunk on its own contains it."
-
-     The five stages: loading → chunking → embedding → retrieval → generation.
-
-     Look for a pattern. If three misses all ask about numbers, that's one
-     problem, not three.
-
-     Missed nothing? Say so, then say honestly whether your targets were set
-     low, and which one you'd tighten and to what.
-
-     Milestone 3. -->
+Criterion 4 was the only miss in the before run, and the problem was in
+chunking. At that point, `split_documents` called `fallback_split`, which cut
+fixed 800-character windows with 120 characters of overlap. Since those cut
+points ignored word and sentence boundaries, samples ended or began with
+fragments such as "the station is a 15-" and "oncentrate". All five sampled
+chunks had at least one broken boundary.
 
 ## The Improvement
 
-**What I changed:**
+**What I changed:** I replaced the fixed character slicing in
+`split_documents` with paragraph-aware packing. Markdown headings stay with
+the paragraph that follows, and whole paragraphs are carried over at chunk
+boundaries to preserve context.
 
-**Why I picked it:**
-
-<!-- Connect it to a specific diagnosis above in one sentence. If you can't,
-     you picked a fix because it sounded impressive. -->
+**Why I picked it:** The miss came from arbitrary character-based cut points.
+Packing whole paragraphs directly addresses that cause and prevents the
+mid-word and mid-sentence boundaries seen in the original sample.
 
 ### Run Log — After
 

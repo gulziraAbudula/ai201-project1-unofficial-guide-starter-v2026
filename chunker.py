@@ -1,27 +1,20 @@
 """
 Stage 2 of the pipeline: splitting documents into chunks.
 
-⚠️ THIS IS THE FILE YOU CHANGE IN MILESTONE 3.
+`split_documents` packs complete paragraphs into chunks near the configured
+size and carries whole paragraphs across boundaries for context. The original
+fixed-size strategy remains available as `fallback_split` for comparison.
 
-`split_documents` below is deliberately plain. It cuts every document into
-fixed-size pieces with a fixed overlap and pays no attention to where sentences
-or paragraphs end. It works, and it is not good.
-
-On a corpus of short posts it may not cut anything at all: `campus_life` comes
-out as 88 documents and 88 chunks, because almost nothing in it reaches 800
-characters. That is the baseline, not a bug — Milestone 3 is where you decide
-whether one post should stay one chunk.
-
-Your job in Milestone 3 is to replace the *body* of `split_documents` with a
-strategy that fits the documents you actually read in Milestone 1. Keep the
-name and the shape of what it returns — the rest of the pipeline calls it, and
-your README has to name the function that produced your chunks.
+On short-post corpora such as `campus_life`, documents below the target size
+remain one chunk. Keep the `split_documents` name and return shape: the rest of
+the pipeline calls it, and the README names the function that produced chunks.
 
 If you get stuck for 30 minutes, `fallback_split` is the original. Switch back
 to it, write down what you saw, and move on. That's a real observation about
 your pipeline, not giving up.
 """
 
+import re
 from dataclasses import dataclass
 
 import config
@@ -82,22 +75,85 @@ def fallback_split(
 
 def split_documents(documents: list[Document]) -> list[Chunk]:
     """
-    Split documents into chunks. ⚠️ REPLACE THE BODY OF THIS IN MILESTONE 3.
+    Pack complete paragraphs into chunks without cutting words or sentences.
 
-    Right now it just calls the fallback. That is the plain, generic behaviour
-    the brief is talking about.
-
-    When you write your own strategy, set `produced_by` to
-    "chunker.py::split_documents" so your README's Sample Chunks section names
-    the right function. `app.py chunks` prints that string for you.
-
-    Things worth thinking about before you write any code:
-      - Are your documents short posts or long guides?
-      - Is the useful information in one sentence, or spread over a paragraph?
-      - Would splitting on paragraph breaks keep more thoughts intact than
-        splitting on a character count?
+    Markdown headings stay with the paragraph that follows them. When a
+    paragraph is longer than the target size, it remains intact rather than
+    being cut mid-sentence. Overlap is approximate because it keeps whole
+    paragraphs.
     """
-    return fallback_split(documents)
+    chunk_size = config.CHUNK_SIZE
+    overlap = config.CHUNK_OVERLAP
+    if overlap >= chunk_size:
+        raise ValueError("overlap has to be smaller than chunk_size")
+
+    chunks: list[Chunk] = []
+    for doc in documents:
+        raw_paragraphs = [
+            paragraph.strip()
+            for paragraph in re.split(r"\n\s*\n+", doc.text.strip())
+            if paragraph.strip()
+        ]
+
+        paragraphs: list[str] = []
+        pending_headings: list[str] = []
+        for paragraph in raw_paragraphs:
+            if re.match(r"^#{1,6}\s", paragraph):
+                pending_headings.append(paragraph)
+                continue
+            if pending_headings:
+                paragraph = "\n\n".join([*pending_headings, paragraph])
+                pending_headings.clear()
+            paragraphs.append(paragraph)
+        paragraphs.extend(pending_headings)
+
+        current: list[str] = []
+        index = 0
+        for paragraph in paragraphs:
+            candidate = "\n\n".join([*current, paragraph])
+            if current and len(candidate) > chunk_size:
+                chunks.append(
+                    Chunk(
+                        text="\n\n".join(current),
+                        source=doc.source,
+                        index=index,
+                        produced_by="chunker.py::split_documents",
+                    )
+                )
+                index += 1
+
+                current = _overlap_tail(current, overlap)
+                while current and len("\n\n".join([*current, paragraph])) > chunk_size:
+                    current.pop(0)
+            current.append(paragraph)
+
+        if current:
+            chunks.append(
+                Chunk(
+                    text="\n\n".join(current),
+                    source=doc.source,
+                    index=index,
+                    produced_by="chunker.py::split_documents",
+                )
+            )
+
+    return chunks
+
+
+def _overlap_tail(paragraphs: list[str], target: int) -> list[str]:
+    """Keep whole trailing paragraphs as overlap, up to the target size."""
+    if target <= 0:
+        return []
+
+    tail: list[str] = []
+    for paragraph in reversed(paragraphs):
+        candidate = [paragraph, *tail]
+        if tail and len("\n\n".join(candidate)) > target:
+            break
+        tail = candidate
+        if len("\n\n".join(tail)) >= target:
+            break
+    return tail
 
 
 def describe(chunks: list[Chunk]) -> str:
