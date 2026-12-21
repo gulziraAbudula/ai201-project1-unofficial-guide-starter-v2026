@@ -54,11 +54,10 @@ in at least 4 of 5 tries.
      just keep five of them, or the "4 of 5" above has nothing to be 4 of. -->
 
 **Why this target:**
-The five out-of-scope questions are about unrelated subjects such as car
-repairs, medicine, and programming, so I expect the distance gate to reject
-most of them. I chose 4 of 5 rather than 5 of 5 because a distance-based
-cutoff can still let one accidental match through; I will compare the
-in-scope and out-of-scope distances when I set the cutoff.
+My five in-scope questions had best distances from 0.2852 to 0.4778, while
+the five out-of-scope questions ranged from 0.8293 to 0.9026. I kept the 0.6
+cutoff because it falls in the clear gap between the groups; I chose 4 of 5
+rather than 5 of 5 to allow for one possible false match on a future question.
 
 ---
 

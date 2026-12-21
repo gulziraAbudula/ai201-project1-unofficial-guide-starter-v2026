@@ -21,89 +21,155 @@
 
 ## What This Does
 
-<!-- Three or four sentences. Which corpus you picked, and the kinds of
-     questions your system answers. Write it for someone who has never seen
-     this repo.
-
-     Milestone 5. -->
+This project answers specific travel questions using the `city_guides` corpus,
+a collection of 14 fictional town and regional guides. The guides cover
+individual towns as well as regional transport, food, seasons, walking, and
+accessibility. It can answer questions such as how long the train to
+Brightwater takes, whether the Kestrelford bus runs on Sundays, or which town
+is easiest to navigate with limited mobility. It retrieves relevant guide
+passages, answers with the source filename, and refuses questions the guides
+do not support.
 
 ## Chunking Strategy
 
-**Chunk size:**
-**Overlap:**
+**Chunk size:** 800 characters  
+**Overlap:** 120 characters
 
-<!-- What about YOUR documents made you pick these numbers? Short posts and
-     long sectioned guides don't want the same chunking, and "800 seemed
-     reasonable" earns nothing. Point at something you noticed when you read
-     the documents in Milestone 1.
-
-     If you changed your mind partway through, say so and say why. That's worth
-     more than pretending you got it right first time.
-
-     Milestone 3. -->
+The city guides are long, structured documents averaging about 2,068
+characters, so 800-character chunks split a guide into a few searchable
+sections instead of treating the whole guide as one result. I used a 120-
+character overlap to retain some context across chunk boundaries. The sample
+also shows that fixed character windows can cut words and sentences, so the
+overlap helps preserve context but does not fix awkward boundaries.
 
 ## Sample Chunks
 
-<!-- Five chunks, pasted as text. Label each one and name the file it came from
-     AND the function that produced it — the grader checks your code against
-     what you claim here.
-
-     `python app.py chunks -n 5` prints all three for you. Copy them straight
-     across.
-
-     Milestone 3. -->
-
-**Chunk 1** — source: `` — produced by: ``
+**Chunk 1** — source: `guide_accessibility.md#0` — produced by: `chunker.py::fallback_split`
 
 ```
+# Getting around the region with limited mobility
+
+An honest assessment rather than a promotional one. Some of these places are
+difficult and it is better to know in advance.
+
+## Straightforward
+
+**Thornby Wells** is the easiest town in the region. It is flat, compact, and
+everything is within three minutes of everything else. Parking is free for two
+hours anywhere in town and the station is central. The pump room and gardens
+are level throughout.
+
+**Marchwood** has a modern tram network with level boarding on all four lines,
+running every 8 minutes on weekdays. The city museum and covered market are both
+step-free. The distances between districts are the main consideration.
+
+**Brightwater** is level along the river and through the centre. The mill museum
+is step-free. The station is a 15-
 ```
 
-**Chunk 2** — source: `` — produced by: ``
+**Chunk 2** — source: `guide_corry_vale.md#2` — produced by: `chunker.py::fallback_split`
 
 ```
+the second village is 12th century and always unlocked.
+
+## Where to stay
+
+Perhaps thirty beds in the entire valley, spread across two pubs and a handful of farmhouse rooms. In summer these are booked months ahead. Camping is permitted on two marked fields and nowhere else.
+
+## When to go
+
+May to September. Outside those months the pub in the third village closes, the farm shop reduces its hours, and several footpaths become genuinely boggy rather than merely wet. The road is not gritted above the second village and is impassable in snow.
+
+## Practical notes
+
+Cash is still useful at the market and in smaller places, though cards are
+accepted almost everywhere now. Mobile coverage is good in the centre and
+patchy on the outskirts. The nearest full hospital is in Brightwater; there is
+a mino
 ```
 
-**Chunk 3** — source: `` — produced by: ``
+**Chunk 3** — source: `guide_givens_mill.md#0` — produced by: `chunker.py::fallback_split`
 
 ```
+# Givens Mill
+
+Givens Mill is a village of 700 built around a working watermill that still grinds flour commercially. It is the sort of place people visit for an afternoon and then talk about for longer than the visit lasted.
+
+## Getting there
+
+No station and no bus on Sundays; four buses a day from Brightwater on weekdays, taking 30 minutes. Driving is 20 minutes. The village car park holds about forty cars and is full by 11am on summer Saturdays.
+
+## Getting around
+
+Everything is on one street along the river. The mill is at one end and the church at the other, eight minutes apart. The riverside path continues in both directions for as far as you want to walk.
+
+## Eat and drink
+
+A tearoom attached to the mill, open 10 to 4 daily except Tuesdays, which sells bread made from the flour grou
 ```
 
-**Chunk 4** — source: `` — produced by: ``
+**Chunk 4** — source: `guide_kestrelford.md#3` — produced by: `chunker.py::fallback_split`
 
 ```
+irts. The nearest full hospital is in Brightwater; there is
+a minor injuries unit locally with limited hours.
 ```
 
-**Chunk 5** — source: `` — produced by: ``
+**Chunk 5** — source: `guide_regional_transport.md#1` — produced by: `chunker.py::fallback_split`
 
 ```
+oncentrate on weekday daytimes. Sunday service is minimal to non-existent
+outside the Brightwater town routes.
+
+The Kestrelford service is hourly on weekdays, two-hourly on Saturdays, and
+does not run on Sundays. The Halden Bay coast service runs four times daily
+year-round.
+
+## Driving
+
+Roads are good between the towns and poor on the approaches to both Kestrelford
+and Halden Bay. The Kestrelford approach is single-track with passing places
+for the final eight minutes. The Halden Bay coast road is cut into the cliff
+and is slow rather than difficult.
+
+Parking is the constraint rather than driving. Both Halden Bay lots fill by
+10am on summer weekends. Kestrelford's lower car park is free and involves a
+steep walk up.
+
+## Walking and cycling
+
+The river path from Brightwater runs four miles
 ```
 
 ## Sample Answer
 
-<!-- One complete question and answer, pasted as text, with the source line
-     visible. Milestone 4. -->
+**Question:** How long is the train ride from Brightwater to the regional hub?
 
-**Question:**
+**Answer:** The train ride from Brightwater to the regional hub takes 50
+minutes, according to `guide_brightwater.md` and `guide_regional_transport.md`.
 
-**Answer:**
+**Sources retrieved:** `guide_brightwater.md`, `guide_kestrelford.md`,
+`guide_regional_transport.md`, `guide_walking.md`
 
-```
-```
+**My relevance cutoff:** 0.6
 
-**My relevance cutoff:**
-
-<!-- The number you set in config.py, and how you got there.
-
-     You ran five questions your corpus covers and the five in OUT_OF_SCOPE
-     that it clearly doesn't, and wrote down the best distance for each. What
-     did those two groups look like? Where was the gap? Put the actual numbers
-     here — the table below wants all ten rows.
-
-     Milestone 4. -->
+The in-scope questions had best distances from 0.2852 to 0.4778; the
+out-of-scope questions ranged from 0.8293 to 0.9026. Since 0.6 falls in the
+gap between the groups, this run passed all five in-scope questions and
+rejected all five out-of-scope questions.
 
 | Question | In corpus? | Best distance |
 |---|---|---|
-|  |  |  |
+| How long is the train ride from Brightwater to the regional hub? | Yes | 0.2852 |
+| Does the Kestrelford bus run on Sundays? | Yes | 0.3970 |
+| Which months are highlighted as the best time to visit Brightwater? | Yes | 0.3439 |
+| Which street offers Brightwater food for about a third less than the riverside strip? | Yes | 0.3188 |
+| Which town is described as easiest for visitors with limited mobility? | Yes | 0.4778 |
+| What is the capital of Mongolia? | No | 0.8874 |
+| How do I change the oil in a diesel engine? | No | 0.8969 |
+| Who won the 1994 World Cup? | No | 0.9026 |
+| What is the recommended dosage of ibuprofen for a headache? | No | 0.8293 |
+| How do I write a for loop in Rust? | No | 0.8529 |
 
 ## How I Used AI
 
