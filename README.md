@@ -173,18 +173,16 @@ rejected all five out-of-scope questions.
 
 ## How I Used AI
 
-<!-- Two specific moments. For each: what you asked for, what came back, and
-     what you changed about it.
+**1.** AI helped me shape facts from `city_guides` into a small retrieval
+evaluation. It suggested questions across travel time, transit, seasons, food,
+and accessibility, along with short expected phrases. I used these as a
+starting point and kept questions tied to specific facts so I could check
+answers consistently.
 
-     "I asked Claude to write the chunking function from my notes. It ignored
-     the overlap, so I added that myself" is the level of detail we're after.
-     "I used AI to help me code" is not.
-
-     Milestone 5. -->
-
-**1.**
-
-**2.**
+**2.** AI helped me diagnose a command-line error when I indexed a non-default
+corpus. The first command put `--corpus` after `index`, which argparse
+rejected. AI explained that this is a global option, so I moved it before the
+subcommand: `python app.py --corpus city_guides index`.
 
 <!-- ── Stretch features ─────────────────────────────────────────────────────
      Doing one? Say so here BEFORE you start. A feature this README never
